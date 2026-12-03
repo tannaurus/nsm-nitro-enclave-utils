@@ -82,7 +82,7 @@ impl AttestationDocVerifierExt for AttestationDoc {
 
         let doc_cert = Certificate::from_der(&attestation_doc.certificate)
             .map_err(|err| VerifyError::new(ErrorKind::AttestationDoc, err))?;
-        let doc_cert_pub_key = doc_cert.tbs_certificate.subject_public_key_info;
+        let doc_cert_pub_key = doc_cert.tbs_certificate().subject_public_key_info();
 
         doc_cert_pub_key
             .algorithm

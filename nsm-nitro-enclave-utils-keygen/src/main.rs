@@ -170,7 +170,7 @@ fn main() {
 /// If `check_at` is provided, the cert must expire after that date to pass.
 /// Otherwise it must not already be expired.
 fn print_cert_expiry(label: &str, cert: &Certificate, check_at: Option<OffsetDateTime>) -> bool {
-    let validity = &cert.tbs_certificate.validity;
+    let validity = cert.tbs_certificate().validity();
     let not_before = time_to_string(validity.not_before);
     let not_after_dt =
         OffsetDateTime::from_unix_timestamp(validity.not_after.to_unix_duration().as_secs() as i64)
@@ -248,7 +248,7 @@ mod tests {
         // 2024-01-01T00:00:00Z = unix 1704067200
         let cert_chain = NsmCertChain::generate(std::time::Duration::from_secs(0));
         // Just verify it produces a valid RFC3339 string
-        let s = time_to_string(cert_chain.root.tbs_certificate.validity.not_before);
+        let s = time_to_string(cert_chain.root.tbs_certificate().validity().not_before);
         assert!(s.ends_with('Z'), "expected UTC timezone marker");
         assert_eq!(s.len(), 20, "expected YYYY-MM-DDTHH:MM:SSZ");
     }

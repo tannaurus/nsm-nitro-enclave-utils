@@ -1,7 +1,6 @@
 //! Provides DER encoding utilities for [`NsmCertChain`]
 
-use p384::ecdsa::SigningKey;
-use sec1::{DecodeEcPrivateKey, EncodeEcPrivateKey};
+use p384::{ecdsa::SigningKey, SecretKey};
 use serde::{
     de,
     ser::{self, SerializeStruct},
@@ -71,12 +70,10 @@ impl Serialize for DerNsmCertChain {
                 .map_err(ser::Error::custom)?,
         );
         let end_signing_key_der = ByteBuf::from(
-            self.0
-                .end_signer
-                .signing_key
+            SecretKey::from(&self.0.end_signer.signing_key)
                 .to_sec1_der()
                 .map_err(ser::Error::custom)?
-                .as_bytes(),
+                .as_slice(),
         );
 
         s.serialize_field("endCertificate", &end_cert_der)?;
@@ -148,7 +145,9 @@ impl<'de> Deserialize<'de> for DerNsmCertChain {
                                 return Err(de::Error::duplicate_field("endSigningKey"));
                             }
                             end_signing_key = Some(map.next_value().map(|bytes: Vec<u8>| {
-                                SigningKey::from_sec1_der(&bytes).map_err(de::Error::custom)
+                                SecretKey::from_sec1_der(&bytes)
+                                    .map(SigningKey::from)
+                                    .map_err(de::Error::custom)
                             })??);
                         }
                     }

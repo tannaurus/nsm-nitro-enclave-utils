@@ -270,7 +270,7 @@ mod tests {
     fn seed_is_deterministic() {
         let mut seed = BTreeMap::new();
         for index in PCR_INDEXES {
-            seed.insert(index.into(), usize::from(index).to_string());
+            seed.insert(index, usize::from(index).to_string());
         }
         let a = Pcrs::seed(seed.clone());
         let b = Pcrs::seed(seed);
@@ -278,7 +278,7 @@ mod tests {
 
         let mut alt_seed = BTreeMap::new();
         for index in PCR_INDEXES {
-            alt_seed.insert(index.into(), (usize::from(index) + 1).to_string());
+            alt_seed.insert(index, (usize::from(index) + 1).to_string());
         }
         let c = Pcrs::seed(alt_seed);
         assert_ne!(a, c);
