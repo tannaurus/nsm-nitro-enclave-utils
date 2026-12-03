@@ -9,7 +9,6 @@ nsm-nitro-enclave-utils = { path = "../../nsm-nitro-enclave-utils", features = [
 ] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 clap = { version = "4", features = ["derive"] }
-x509-cert = "0.2"
 reqwest = "0.12"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
